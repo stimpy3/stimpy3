@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="./assets/header.svg" width="840" alt="Hello, I'm Sohan Bhadalkar" />
+  <img src="./assets/header.svg" width="840" alt="Hello, I'm Sohan Bhadalkar. A small pixel fox sits beside the name." />
 </p>
 
 <p align="center">

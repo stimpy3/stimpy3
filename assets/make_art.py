@@ -4,7 +4,7 @@
 
 Needs Pillow. Each picture is an SVG holding small pixel PNGs, so it stays sharp at any size.
 """
-import base64, io, math, sys
+import base64, io, json, math, sys
 from html import escape
 from pathlib import Path
 from PIL import Image
@@ -93,6 +93,36 @@ def save(name, w, h, body, css="", label=""):
     print(f"{name:20} {len(svg) / 1024:6.1f} KB")
 
 
+def fox(x, bottom):
+    """Chronicle's fox, from fox.json: blinking, swishing his tail, turning an ear. Dark round the edge, to stand clear."""
+    data = json.loads((Path(__file__).parent / "fox.json").read_text())
+    fur = {"#": (255, 106, 0), "+": (255, 106, 0), "W": (255, 246, 236), "w": (255, 246, 236), "o": (22, 17, 20)}
+    total, body, css = sum(ms for _, ms in data["steps"]), "", ""
+    for n, rows in enumerate(data["frames"]):
+        high, wide = len(rows), len(rows[0])
+        img = Image.new("RGBA", ((wide + 2) * 2, (high + 1) * 2))
+        px = img.load()
+        solid = {(i, j) for j, row in enumerate(rows) for i, c in enumerate(row) if c != "."}
+        for j in range(-1, high):
+            for i in range(-1, wide + 1):
+                near = any((i + a, j + b) in solid for a, b in ((0, 0), (1, 0), (-1, 0), (0, 1), (0, -1)))
+                for k in range(4) if near else ():
+                    c, odd = rows[j][i] if (i, j) in solid else "o", k in (1, 2)
+                    colour = fur["o"] if c == "+" and not odd else fur["#"] if c == "w" and not odd else fur[c]
+                    px[(i + 1) * 2 + k % 2, (j + 1) * 2 + k // 2] = (*colour, 255)
+        buf = io.BytesIO()
+        img.quantize(8).save(buf, "PNG", optimize=True)
+        cell = 6
+        body += (f'<image class="p p{n}" x="{x}" y="{bottom - (high + 1) * cell}" width="{(wide + 2) * cell}" height="{(high + 1) * cell}" '
+                 f'style="image-rendering:pixelated" href="data:image/png;base64,{base64.b64encode(buf.getvalue()).decode()}"/>')
+        at, keys = 0, []
+        for frame, ms in data["steps"]:
+            keys.append(f"{at / total * 100:.3f}%{{opacity:{int(frame == n)}}}")
+            at += ms
+        css += f"@keyframes p{n}{{{''.join(keys)}}}.p{n}{{animation-name:p{n};opacity:{int(n == 0)}}}"
+    return body, f".p{{animation-duration:{total}ms;animation-timing-function:step-end;animation-iteration-count:infinite}}{css}"
+
+
 def header():
     rows, frames, seconds = 42, 32, 6
     def frame(n):
@@ -110,7 +140,9 @@ def header():
         body += image(frame(n), attrs=f'class="f" opacity="0"').replace(
             'style="', f'style="animation-delay:{n * seconds / frames - seconds:.4f}s;', 1)
     css = (f".f{{animation:f {seconds}s steps(1) infinite}}@keyframes f{{0%{{opacity:1}}{100 / frames:.4f}%{{opacity:0}}}}"
-           "@media(prefers-reduced-motion:reduce){.f{animation:none}}")
+           "@media(prefers-reduced-motion:reduce){.f,.p{animation:none!important}}")
+    art, moves = fox(650, rows * CELL)
+    body, css = body + art, moves + css
     body += words("HELLO, I'M", 30, 28, 3, HEX[INK]) + words("SOHAN", 30, 68, 11, HEX[INK]) + words("BHADALKAR", 30, 159, 9, HEX[INK])
     save("header.svg", W, rows * CELL, body, css, "Hello, I'm Sohan Bhadalkar")
 
