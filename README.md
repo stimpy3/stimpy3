@@ -73,7 +73,7 @@
 
 <h2><img src="./assets/connect.svg" width="840" alt="Connect" /></h2>
 
-<p>
-  <a href="https://www.linkedin.com/in/sohan-bhadalkar-7304692b8/"><img src="./assets/linkedin.svg" width="160" alt="LinkedIn" /></a>
-  <a href="mailto:sohanbhadalkar@gmail.com"><img src="./assets/email.svg" width="160" alt="Email" /></a>
+<p align="center">
+  <a href="https://www.linkedin.com/in/sohan-bhadalkar-7304692b8/"><img src="./assets/linkedin.svg" width="49%" alt="LinkedIn" /></a>
+  <a href="mailto:sohanbhadalkar@gmail.com"><img src="./assets/email.svg" width="49%" alt="Email" /></a>
 </p>

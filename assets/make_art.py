@@ -271,10 +271,29 @@ def skills():
          f'<rect x="1" y="1" width="{W - 2}" height="{h - 2}" fill="none" stroke="{LINE}" stroke-width="2"/>', MONO, "Skills")
 
 
-def button(name, text, field, other):
-    cols, rows, dot = 40, 8, 3
-    img = paint(cols, rows, [(field, lambda x, y: 1), (other, lambda x, y: clamp((x - 27) / 14))])
-    save(name, cols * CELL, rows * CELL, image(img) + words(text, 16, 14, dot, HEX[INK]), label=text.title())
+LINKEDIN = [
+    "#############", "#############", "##..#########", "##..#########", "#############", "##..#..#...##", "##..#.......#",
+    "##..#...##..#", "##..#..###..#", "##..#..###..#", "##..#..###..#", "#############", "#############",
+]
+ENVELOPE = [
+    ".............", ".............", "#############", "##.........##", "#.##.....##.#", "#...##.##...#", "#.....#.....#",
+    "#...........#", "#...........#", "#...........#", "#############", ".............", ".............",
+]
+
+
+def card(name, title, detail, art, colour):
+    """A quiet contact card: pixel icon, name, handle, and dither only along the far edge."""
+    w, h, dot, cell = 400, 88, 3, 4
+    cols, rows = w // cell, h // cell
+    fade = paint(cols, rows, [
+        (colour, lambda x, y: clamp((x / cols - 0.84) / 0.24)), (PURPLE, lambda x, y: clamp((x / cols - 0.93) / 0.14)),
+    ])
+    d = "".join(f"M{24 + i * dot} {24 + j * dot}h{dot}v{dot}h-{dot}z" for j, row in enumerate(art) for i, c in enumerate(row) if c == "#")
+    save(name, w, h, f'<rect width="{w}" height="{h}" fill="{HEX[NAVY]}"/>' + image(fade, cell=cell)
+         + f'<path fill="{HEX[colour]}" shape-rendering="crispEdges" d="{d}"/>'
+         f'<text x="84" y="39" style="font-size:20px" font-weight="700" fill="{PAPER}">{title}</text>'
+         f'<text x="84" y="62" style="font-size:15px" fill="{MUTE}">{detail}</text>'
+         f'<rect x="1" y="1" width="{w - 2}" height="{h - 2}" fill="none" stroke="{LINE}" stroke-width="2"/>', MONO, title)
 
 
 OUT.mkdir(parents=True, exist_ok=True)
@@ -289,5 +308,5 @@ icon("icon-neerrikshan.svg", "Mountains and a lake", [(PURPLE, far), (NAVY, edge
 icon("icon-medscan.svg", "Capsule in a camera frame", [(SKY, frame), (BLUE, capsule)])
 icon("icon-echoes.svg", "Map pin", [(BLUE, ground), (ORANGE, pin)])
 skills()
-button("linkedin.svg", "LINKEDIN", PURPLE, ORANGE)
-button("email.svg", "EMAIL", ORANGE, PURPLE)
+card("linkedin.svg", "LinkedIn", "sohan-bhadalkar", LINKEDIN, BLUE)
+card("email.svg", "Email", "sohanbhadalkar@gmail.com", ENVELOPE, ORANGE)
