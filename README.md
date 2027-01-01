@@ -71,9 +71,9 @@
   <img src="./assets/skills.svg" width="840" alt="Languages: Python, C++, JavaScript. Web and backend: React, React Native, Node.js, Express, FastAPI, Socket.IO, Redis, BullMQ. Data and cloud: PostgreSQL, pgvector, MongoDB, MySQL, AWS, Docker, Git, CI/CD, Google Earth Engine. LLM and GenAI: RAG, QLoRA, distillation, LangChain, LangGraph, Hugging Face, Ollama, speech. Retrieval and ML: PyTorch, hybrid search, reranking, Qdrant, RAGAS, U-Net, K-Means." />
 </p>
 
-<h2><img src="./assets/connect.svg" width="840" alt="Connect" /></h2>
+<h3><img src="./assets/fox-connect.svg" width="840" alt="Let's talk" /></h3>
 
 <p align="center">
-  <a href="https://www.linkedin.com/in/sohan-bhadalkar-7304692b8/"><img src="./assets/linkedin.svg" width="49%" alt="LinkedIn" /></a>
-  <a href="mailto:sohanbhadalkar@gmail.com"><img src="./assets/email.svg" width="49%" alt="Email" /></a>
+  <a href="https://www.linkedin.com/in/sohan-bhadalkar-7304692b8/"><img src="./assets/card-linkedin.svg" width="49%" alt="LinkedIn" /></a>
+  <a href="mailto:sohanbhadalkar@gmail.com"><img src="./assets/card-email.svg" width="49%" alt="Email" /></a>
 </p>

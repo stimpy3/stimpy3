@@ -93,9 +93,9 @@ def save(name, w, h, body, css="", label=""):
     print(f"{name:20} {len(svg) / 1024:6.1f} KB")
 
 
-def fox(x, bottom):
-    """Chronicle's fox, from fox.json: blinking, swishing his tail, turning an ear. Dark round the edge, to stand clear."""
-    data = json.loads((Path(__file__).parent / "fox.json").read_text())
+def fox(show, x, bottom, cell=6):
+    """Chronicle's fox, acting out one of the shows in fox.json. Dark round the edge, to stand clear."""
+    data = json.loads((Path(__file__).parent / "fox.json").read_text())[show]
     fur = {"#": (255, 106, 0), "+": (255, 106, 0), "W": (255, 246, 236), "w": (255, 246, 236), "o": (22, 17, 20)}
     total, body, css = sum(ms for _, ms in data["steps"]), "", ""
     for n, rows in enumerate(data["frames"]):
@@ -112,7 +112,6 @@ def fox(x, bottom):
                     px[(i + 1) * 2 + k % 2, (j + 1) * 2 + k // 2] = (*colour, 255)
         buf = io.BytesIO()
         img.quantize(8).save(buf, "PNG", optimize=True)
-        cell = 6
         body += (f'<image class="p p{n}" x="{x}" y="{bottom - (high + 1) * cell}" width="{(wide + 2) * cell}" height="{(high + 1) * cell}" '
                  f'style="image-rendering:pixelated" href="data:image/png;base64,{base64.b64encode(buf.getvalue()).decode()}"/>')
         at, keys = 0, []
@@ -141,7 +140,7 @@ def header():
             'style="', f'style="animation-delay:{n * seconds / frames - seconds:.4f}s;', 1)
     css = (f".f{{animation:f {seconds}s steps(1) infinite}}@keyframes f{{0%{{opacity:1}}{100 / frames:.4f}%{{opacity:0}}}}"
            "@media(prefers-reduced-motion:reduce){.f,.p{animation:none!important}}")
-    art, moves = fox(650, rows * CELL)
+    art, moves = fox("header", 650, rows * CELL)
     body, css = body + art, moves + css
     body += words("HELLO, I'M", 30, 28, 3, HEX[INK]) + words("SOHAN", 30, 68, 11, HEX[INK]) + words("BHADALKAR", 30, 159, 9, HEX[INK])
     save("header.svg", W, rows * CELL, body, css, "Hello, I'm Sohan Bhadalkar")
@@ -282,18 +281,28 @@ ENVELOPE = [
 
 
 def card(name, title, detail, art, colour):
-    """A quiet contact card: pixel icon, name, handle, and dither only along the far edge."""
-    w, h, dot, cell = 400, 88, 3, 4
-    cols, rows = w // cell, h // cell
-    fade = paint(cols, rows, [
-        (colour, lambda x, y: clamp((x / cols - 0.84) / 0.24)), (PURPLE, lambda x, y: clamp((x / cols - 0.93) / 0.14)),
-    ])
+    """A plain contact card: pixel icon, name and handle."""
+    w, h, dot = 400, 88, 3
     d = "".join(f"M{24 + i * dot} {24 + j * dot}h{dot}v{dot}h-{dot}z" for j, row in enumerate(art) for i, c in enumerate(row) if c == "#")
-    save(name, w, h, f'<rect width="{w}" height="{h}" fill="{HEX[NAVY]}"/>' + image(fade, cell=cell)
-         + f'<path fill="{HEX[colour]}" shape-rendering="crispEdges" d="{d}"/>'
+    save(name, w, h, f'<rect width="{w}" height="{h}" fill="{HEX[NAVY]}"/>'
+         f'<path fill="{HEX[colour]}" shape-rendering="crispEdges" d="{d}"/>'
          f'<text x="84" y="39" style="font-size:20px" font-weight="700" fill="{PAPER}">{title}</text>'
          f'<text x="84" y="62" style="font-size:15px" fill="{MUTE}">{detail}</text>'
          f'<rect x="1" y="1" width="{w - 2}" height="{h - 2}" fill="none" stroke="{LINE}" stroke-width="2"/>', MONO, title)
+
+
+def goodbye():
+    """The fox by himself, with something to say. No background, so he sits on the page."""
+    h, c = 122, 4
+    art, css = fox("connect", 16, h - 2, c)
+    css += "@media(prefers-reduced-motion:reduce){.p{animation:none!important}}"
+    x, y, w, tall = 140, 42, width("LET'S TALK", 3) + 32, 44
+    bubble = (f'<g fill="{PAPER}" shape-rendering="crispEdges"><rect x="{x + c}" y="{y}" width="{w - 2 * c}" height="{tall}"/>'
+              f'<rect x="{x}" y="{y + c}" width="{w}" height="{tall - 2 * c}"/>'
+              f'<rect x="{x - c}" y="{y + 24}" width="{c}" height="12"/><rect x="{x - 2 * c}" y="{y + 28}" width="{c}" height="8"/>'
+              f'<rect x="{x - 3 * c}" y="{y + 32}" width="{c}" height="4"/></g>')
+    save("fox-connect.svg", W, h, f'<rect y="{h - 2}" width="{W}" height="2" fill="{LINE}"/>' + art + bubble
+         + words("LET'S TALK", x + 16, y + 12, 3, HEX[INK]), css, "Let's talk")
 
 
 OUT.mkdir(parents=True, exist_ok=True)
@@ -302,11 +311,11 @@ about()
 heading("experience.svg", "EXPERIENCE", ORANGE)
 heading("projects.svg", "PROJECTS", PURPLE)
 heading("skills-title.svg", "SKILLS", ORANGE)
-heading("connect.svg", "CONNECT", PURPLE)
 icon("icon-lucent.svg", "Voice getting louder", [(PURPLE, wave), (ORANGE, lambda x, y: wave(x, y) * clamp((x - 16) / 20))])
 icon("icon-neerrikshan.svg", "Mountains and a lake", [(PURPLE, far), (NAVY, edge), (PURPLE, near), (ORANGE, lake)])
 icon("icon-medscan.svg", "Capsule in a camera frame", [(SKY, frame), (BLUE, capsule)])
 icon("icon-echoes.svg", "Map pin", [(BLUE, ground), (ORANGE, pin)])
 skills()
-card("linkedin.svg", "LinkedIn", "sohan-bhadalkar", LINKEDIN, BLUE)
-card("email.svg", "Email", "sohanbhadalkar@gmail.com", ENVELOPE, ORANGE)
+goodbye()
+card("card-linkedin.svg", "LinkedIn", "sohan-bhadalkar", LINKEDIN, BLUE)
+card("card-email.svg", "Email", "sohanbhadalkar@gmail.com", ENVELOPE, ORANGE)
