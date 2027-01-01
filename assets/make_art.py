@@ -17,8 +17,8 @@ BAYER = [
     [3, 35, 11, 43, 1, 33, 9, 41], [51, 19, 59, 27, 49, 17, 57, 25],
     [15, 47, 7, 39, 13, 45, 5, 37], [63, 31, 55, 23, 61, 29, 53, 21],
 ]
-NAVY, ORANGE, PURPLE, INK, BLUE = range(5)
-HEX = ["#0c1118", "#ff9b39", "#a583ff", "#161618", "#2f6bff"]
+NAVY, ORANGE, PURPLE, INK, BLUE, SKY = range(6)
+HEX = ["#0c1118", "#ff9b39", "#a583ff", "#161618", "#2f6bff", "#8fb0ff"]
 PALETTE = [int(h[i:i + 2], 16) for h in HEX for i in (1, 3, 5)]
 PAPER, MUTE, LINE, PANEL = "#dfdad6", "#9aa4b2", "#354152", "#151c27"
 W, CELL = 840, 6
@@ -193,25 +193,32 @@ def lake(x, y):
     return {10: 1, 11: 0.5}.get(y, 0)
 
 
-def capsule(half):
-    """Half of a capsule: -1 left, solid. 1 right, fading down."""
-    def level(x, y):
-        dx, dy = x - 19.5, y - 5.5
-        if math.hypot(max(abs(dx) - 13, 0), dy) > 5.7 or dx * half < 0:
-            return 0
-        return 1 if half < 0 else 0.95 - (dy + 5.5) / 16
-    return level
+def frame(x, y):
+    """The corners of a camera's viewfinder."""
+    return 1 if (x in (0, 39) and (y < 3 or y > 8)) or (y in (0, 11) and (x < 4 or x > 35)) else 0
 
 
-def rings(x, y):
-    d = math.hypot(x - 19.5, (y - 5) * 1.1)
-    return clamp((0.5 + 0.5 * math.cos(d * 1.1)) * (1.1 - d / 24)) if d > 6 else 0
+def capsule(x, y):
+    """Solid on the left, see-through on the right."""
+    d = math.hypot(max(abs(x - 19.5) - 8, 0), y - 5.5)
+    if d > 3.7 or x == 19:
+        return 0
+    return 1 if x < 19 or d > 2.7 else 0.2
+
+
+PIN = [".###.", "#####", "##.##", "#####", ".###.", "..#.."]
 
 
 def pin(x, y):
-    dx, dy = abs(x - 19.5), y - 4
-    d = math.hypot(dx, dy)
-    return 1 if 1.3 < d <= 4.2 or (dy > 2 and dx <= (8 - dy) * 0.62) else 0
+    return 1 if 17 <= x < 22 and 0 <= y < 6 and PIN[y][x - 17] == "#" else 0
+
+
+def ground(x, y):
+    """Where the pin stands, with a gap left round it."""
+    if any(pin(x + i, y + j) for i in (-1, 0, 1) for j in (-1, 0, 1)):
+        return 0
+    d = math.hypot((x - 19.5) / 19.5, (y - 8) / 3.6)
+    return (1.05 - d) * 0.95 + 0.05 if d < 1 else 0
 
 
 MONO = ("@font-face{font-family:JB;font-weight:100 800;src:url(data:font/woff2;base64,"
@@ -279,8 +286,8 @@ heading("skills-title.svg", "SKILLS", ORANGE)
 heading("connect.svg", "CONNECT", PURPLE)
 icon("icon-lucent.svg", "Voice getting louder", [(PURPLE, wave), (ORANGE, lambda x, y: wave(x, y) * clamp((x - 16) / 20))])
 icon("icon-neerrikshan.svg", "Mountains and a lake", [(PURPLE, far), (NAVY, edge), (PURPLE, near), (ORANGE, lake)])
-icon("icon-medscan.svg", "Capsule", [(ORANGE, capsule(-1)), (PURPLE, capsule(1))])
-icon("icon-echoes.svg", "Map pin", [(PURPLE, rings), (ORANGE, pin)])
+icon("icon-medscan.svg", "Capsule in a camera frame", [(SKY, frame), (BLUE, capsule)])
+icon("icon-echoes.svg", "Map pin", [(BLUE, ground), (ORANGE, pin)])
 skills()
 button("linkedin.svg", "LINKEDIN", PURPLE, ORANGE)
 button("email.svg", "EMAIL", ORANGE, PURPLE)
