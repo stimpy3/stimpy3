@@ -1,4 +1,4 @@
-"""Draws the README graphics: ordered (Bayer) dithering in Chronicle's purple and orange.
+"""Draws the README graphics: ordered (Bayer) dithering in Chronicle's purple and orange, with blue and yellow accents.
 
     python make_art.py <JetBrains Mono .woff2> <output folder>
 
@@ -17,8 +17,8 @@ BAYER = [
     [3, 35, 11, 43, 1, 33, 9, 41], [51, 19, 59, 27, 49, 17, 57, 25],
     [15, 47, 7, 39, 13, 45, 5, 37], [63, 31, 55, 23, 61, 29, 53, 21],
 ]
-NAVY, ORANGE, PURPLE, INK = 0, 1, 2, 3
-HEX = ["#0c1118", "#ff9b39", "#a583ff", "#161618"]
+NAVY, ORANGE, PURPLE, INK, BLUE, YELLOW = range(6)
+HEX = ["#0c1118", "#ff9b39", "#a583ff", "#161618", "#2f6bff", "#ffd84d"]
 PALETTE = [int(h[i:i + 2], 16) for h in HEX for i in (1, 3, 5)]
 PAPER, MUTE, LINE, PANEL = "#dfdad6", "#9aa4b2", "#354152", "#151c27"
 W, CELL = 840, 6
@@ -77,9 +77,9 @@ def paint(cols, rows, layers, base=NAVY):
     return img
 
 
-def image(img, cell=CELL, x=0, y=0, attrs=""):
+def image(img, cell=CELL, x=0, y=0, attrs="", clear=False):
     buf = io.BytesIO()
-    img.save(buf, "PNG", optimize=True, bits=2)
+    img.save(buf, "PNG", optimize=True, bits=4, **({"transparency": NAVY} if clear else {}))
     data = base64.b64encode(buf.getvalue()).decode()
     return (f'<image {attrs} x="{x}" y="{y}" width="{img.width * cell}" height="{img.height * cell}" '
             f'preserveAspectRatio="none" style="image-rendering:pixelated" href="data:image/png;base64,{data}"/>')
@@ -123,37 +123,28 @@ def heading(name, text, first, second):
     save(name, W, rows * CELL, image(strip) + words(text, 18, 10, 3, HEX[first]), label=text.title())
 
 
-def banner(name, text, field, other, art):
-    """A project's name on a solid colour that breaks up into a small picture."""
-    rows = 16
-    img = paint(COLS, rows, [
-        (field, lambda x, y: clamp((92 - x) / 16)),
-        *[(other if c is None else c, f) for c, f in art],
-    ])
-    save(name, W, rows * CELL, image(img) + words(text, 24, 27, 6, HEX[INK]), label=text)
+# Project pictures: 40 x 12 pixels drawn at 2px, with no background, so they sit beside a text heading.
+def icon(name, label, layers):
+    img = paint(40, 12, layers)
+    save(name, 80, 24, image(img, cell=2, clear=True), label=label)
 
 
 def wave(x, y):
     """A voice: quiet, then shaking."""
-    if x < 84 or x % 2:
-        return 0
-    k = (x - 84) / 56
-    tall = 1 + 6.6 * k * abs(math.sin(x * 0.55) * 0.65 + math.sin(x * 1.7) * 0.35)
-    return 1 if abs(y - 7.5) <= tall else 0
+    tall = 0.6 + 5.2 * (x / 39) ** 0.8 * abs(math.sin(x * 0.55) * 0.6 + math.sin(x * 1.7) * 0.4)
+    return 1 if x % 2 == 0 and abs(y - 5.5) <= max(tall, 0.6) else 0
 
 
-def ridge(x, base, *peaks):
-    return min([base] + [top + abs(x - at) * slope for at, top, slope in peaks])
+def ridge(x, *peaks):
+    return min(top + abs(x - at) * slope for at, top, slope in peaks)
 
 
 def far(x, y):
-    top = ridge(x, 30, (108, 1, 0.75), (130, 2.5, 0.7))
-    return 0.4 if y >= top and y < 13 and x > 92 else 0
+    return 0.45 if ridge(x, (13, 1, 0.7), (30, 0, 0.7)) <= y < 9 else 0
 
 
 def near(x, y):
-    top = ridge(x, 30, (98, 7, 0.8), (119, 4, 0.8), (137, 6.5, 0.8))
-    return 1 if y >= top and y < 13 and x > 88 else 0
+    return 1 if ridge(x, (6, 4, 0.8), (21, 2, 0.8), (35, 4, 0.8)) <= y < 9 else 0
 
 
 def edge(x, y):
@@ -162,32 +153,28 @@ def edge(x, y):
 
 
 def lake(x, y):
-    return (1 if y == 14 else 0.5) if y >= 14 and x > 92 else 0
+    return {10: 1, 11: 0.5}.get(y, 0)
 
 
-def pill(cx, cy, half):
-    """Half of a capsule: -1 left, 1 right."""
+def capsule(half):
+    """Half of a capsule: -1 left, solid. 1 right, fading down."""
     def level(x, y):
-        dx, dy = x - cx, y - cy
-        if math.hypot(max(abs(dx) - 7, 0), dy) > 4.6 or dx * half < 0:
+        dx, dy = x - 19.5, y - 5.5
+        if math.hypot(max(abs(dx) - 13, 0), dy) > 5.7 or dx * half < 0:
             return 0
-        return 1 if half < 0 else clamp(0.95 - (dy + 4.6) / 14)
+        return 1 if half < 0 else 0.95 - (dy + 5.5) / 16
     return level
 
 
 def rings(x, y):
-    d = math.hypot(x - 117, (y - 7.5) * 1.15)
-    return clamp((0.5 + 0.5 * math.cos(d * 1.05)) * (1.15 - d / 27)) if x > 84 else 0
+    d = math.hypot(x - 19.5, (y - 5) * 1.1)
+    return clamp((0.5 + 0.5 * math.cos(d * 1.1)) * (1.1 - d / 24)) if d > 6 else 0
 
 
 def pin(x, y):
-    dx, dy = abs(x - 117), y - 5.5
-    head = math.hypot(dx, dy) <= 4.2 and math.hypot(dx, dy) > 1.5
-    return 1 if head or (4 <= dy + 1.5 and dy <= 8 and dx <= (8 - dy) * 0.75 and math.hypot(dx, dy) > 1.5) else 0
-
-
-def halo(x, y):
-    return 1 if any(pin(x + i, y + j) for i in (-1, 0, 1) for j in (-1, 0, 1)) or math.hypot(x - 117, y - 5.5) < 2 else 0
+    dx, dy = abs(x - 19.5), y - 4
+    d = math.hypot(dx, dy)
+    return 1 if 1.3 < d <= 4.2 or (dy > 2 and dx <= (8 - dy) * 0.62) else 0
 
 
 MONO = ("@font-face{font-family:JB;font-weight:100 800;src:url(data:font/woff2;base64,"
@@ -254,10 +241,12 @@ heading("experience.svg", "EXPERIENCE", ORANGE, PURPLE)
 heading("projects.svg", "PROJECTS", PURPLE, ORANGE)
 heading("skills-title.svg", "SKILLS", ORANGE, PURPLE)
 heading("connect.svg", "CONNECT", PURPLE, ORANGE)
-banner("lucent.svg", "LUCENT", ORANGE, PURPLE, [(None, wave)])
-banner("neerrikshan.svg", "NEERRIKSHAN", PURPLE, ORANGE, [(PURPLE, far), (NAVY, edge), (PURPLE, near), (ORANGE, lake)])
-banner("medscan.svg", "MEDSCAN", ORANGE, PURPLE, [(ORANGE, pill(104, 7.5, -1)), (None, pill(104, 7.5, 1)), (None, pill(128, 7.5, -1)), (ORANGE, pill(128, 7.5, 1))])
-banner("echoes.svg", "ECHOES", PURPLE, ORANGE, [(PURPLE, rings), (NAVY, halo), (None, pin)])
+icon("icon-lucent.svg", "Voice getting louder", [
+    (PURPLE, wave), (ORANGE, lambda x, y: wave(x, y) * clamp((x - 12) / 14)), (YELLOW, lambda x, y: wave(x, y) * clamp((x - 27) / 14))])
+icon("icon-neerrikshan.svg", "Mountains and a lake", [
+    (YELLOW, lambda x, y: 1 if math.hypot(x - 2.5, y - 2) < 2.3 else 0), (PURPLE, far), (NAVY, edge), (PURPLE, near), (BLUE, lake)])
+icon("icon-medscan.svg", "Capsule", [(ORANGE, capsule(-1)), (BLUE, capsule(1))])
+icon("icon-echoes.svg", "Map pin", [(BLUE, rings), (ORANGE, pin)])
 skills()
 button("linkedin.svg", "LINKEDIN", PURPLE, ORANGE)
 button("email.svg", "EMAIL", ORANGE, PURPLE)

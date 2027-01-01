@@ -13,7 +13,7 @@
 
 <h2><img src="./assets/projects.svg" width="840" alt="Projects" /></h2>
 
-<h3><a href="https://github.com/stimpy3/Lucent"><img src="./assets/lucent.svg" width="840" alt="Lucent" /></a></h3>
+<h3><img src="./assets/icon-lucent.svg" width="80" align="center" alt="" />&nbsp; <a href="https://github.com/stimpy3/Lucent">Lucent</a></h3>
 
 **A voice agent for debt-collection calls that hears distress and hands the call to a person.**<br />
 `Python` `PyTorch` `FastAPI` `Next.js` `LangGraph` `Sarvam AI` `Ollama` `PostgreSQL`
@@ -23,7 +23,7 @@
 - A safety latch in plain code stops all pressure once distress is heard: 0 rule breaks in 100,000 generated calls.
 - Built with team ReBased for the Perfios × Techfest IIT Bombay finals, Dec 2026.
 
-<h3><a href="https://github.com/stimpy3/NeerRikshan"><img src="./assets/neerrikshan.svg" width="840" alt="NeerRikshan" /></a></h3>
+<h3><img src="./assets/icon-neerrikshan.svg" width="80" align="center" alt="" />&nbsp; <a href="https://github.com/stimpy3/NeerRikshan">NeerRikshan</a></h3>
 
 **Flags Himalayan glacial lakes at risk of outburst floods.**<br />
 `Python` `PyTorch` `Google Earth Engine` `FastAPI` `React` `MapLibre` `AWS`
@@ -33,7 +33,7 @@
 - Ranks growing lakes by the people and hydropower downstream, on a dashboard with a 3D exposure map and flood paths.
 - Runs itself once a year with EventBridge and ECS Fargate, served through S3, CloudFront and Lambda.
 
-<h3><a href="https://github.com/stimpy3/MedScan"><img src="./assets/medscan.svg" width="840" alt="MedScan" /></a></h3>
+<h3><img src="./assets/icon-medscan.svg" width="80" align="center" alt="" />&nbsp; <a href="https://github.com/stimpy3/MedScan">MedScan</a></h3>
 
 **Scan a medicine or a prescription, then ask about it.**<br />
 `React Native` `Node.js` `MongoDB` `Groq` `Vision LLMs` `RxNorm`
@@ -41,7 +41,7 @@
 - Finds substitutes using RxNorm and WHO ATC data, across 250K+ medicines and 370K+ verified drug records.
 - A vision LLM reads prescriptions and labels, then a chat assistant answers with intent classification and multi-turn context.
 
-<h3><a href="https://github.com/stimpy3/Echoes"><img src="./assets/echoes.svg" width="840" alt="Echoes" /></a></h3>
+<h3><img src="./assets/icon-echoes.svg" width="80" align="center" alt="" />&nbsp; <a href="https://github.com/stimpy3/Echoes">Echoes</a></h3>
 
 **Memories pinned to the place they happened.** [Open the live app](https://echoes-nine-kappa.vercel.app/)<br />
 `React` `Node.js` `MongoDB` `Redis` `Socket.IO` `BullMQ` `MapLibre` `Cloudinary`
