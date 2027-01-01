@@ -1,4 +1,4 @@
-"""Draws the README graphics: ordered (Bayer) dithering in Chronicle's purple and orange, with blue and yellow accents.
+"""Draws the README graphics: ordered (Bayer) dithering in Chronicle's purple and orange, fading into its blue.
 
     python make_art.py <JetBrains Mono .woff2> <output folder>
 
@@ -17,8 +17,8 @@ BAYER = [
     [3, 35, 11, 43, 1, 33, 9, 41], [51, 19, 59, 27, 49, 17, 57, 25],
     [15, 47, 7, 39, 13, 45, 5, 37], [63, 31, 55, 23, 61, 29, 53, 21],
 ]
-NAVY, ORANGE, PURPLE, INK, BLUE, YELLOW = range(6)
-HEX = ["#0c1118", "#ff9b39", "#a583ff", "#161618", "#2f6bff", "#ffd84d"]
+NAVY, ORANGE, PURPLE, INK, BLUE = range(5)
+HEX = ["#0c1118", "#ff9b39", "#a583ff", "#161618", "#2f6bff"]
 PALETTE = [int(h[i:i + 2], 16) for h in HEX for i in (1, 3, 5)]
 PAPER, MUTE, LINE, PANEL = "#dfdad6", "#9aa4b2", "#354152", "#151c27"
 W, CELL = 840, 6
@@ -101,8 +101,9 @@ def header():
             u, v = x / COLS, y / rows
             return (math.sin(u * 7 + a + math.sin(v * 4 - a) * 1.3) + math.sin(u * 12 - v * 5 - a)) / 2
         return paint(COLS, rows, [
-            (PURPLE, lambda x, y: clamp((1.06 - x / COLS) / 0.20 + flow(x, y) * 0.35)),
-            (ORANGE, lambda x, y: clamp((0.90 - x / COLS) / 0.26 + flow(x, y) * 0.26)),
+            (BLUE, lambda x, y: clamp((1.08 - x / COLS) / 0.16 + flow(x, y) * 0.25)),
+            (PURPLE, lambda x, y: clamp((0.96 - x / COLS) / 0.20 + flow(x, y) * 0.25)),
+            (ORANGE, lambda x, y: clamp((0.87 - x / COLS) / 0.24 + flow(x, y) * 0.25)),
         ])
     body = image(frame(0))
     for n in range(frames):
@@ -114,13 +115,17 @@ def header():
     save("header.svg", W, rows * CELL, body, css, "Hello, I'm Sohan Bhadalkar")
 
 
-def heading(name, text, first, second):
-    rows = 7
-    strip = paint(COLS, rows, [
-        (second, lambda x, y: clamp((x / COLS - 0.42) / 0.5)),
-        (first, lambda x, y: clamp((x / COLS - 0.72) / 0.34)),
+def strip():
+    """The header's colours the other way round: out of the dark into blue, purple, then orange."""
+    return paint(COLS, 7, [
+        (BLUE, lambda x, y: clamp((x / COLS - 0.38) / 0.34)),
+        (PURPLE, lambda x, y: clamp((x / COLS - 0.58) / 0.30)),
+        (ORANGE, lambda x, y: clamp((x / COLS - 0.78) / 0.28)),
     ])
-    save(name, W, rows * CELL, image(strip) + words(text, 18, 10, 3, HEX[first]), label=text.title())
+
+
+def heading(name, text, colour):
+    save(name, W, 7 * CELL, image(strip()) + words(text, 18, 10, 3, HEX[colour]), label=text.title())
 
 
 # Project pictures: 40 x 12 pixels drawn at 2px, with no background, so they sit beside a text heading.
@@ -189,8 +194,7 @@ def about():
         ("Worked at", "Percipere (AI/ML), MeshCraft (Web)"), ("Based in", "Thane, Maharashtra, India"),
     ]
     h = 72 + len(rows) * 30 + 18
-    bar = paint(COLS, 7, [(PURPLE, lambda x, y: clamp((x / COLS - 0.35) / 0.4)), (ORANGE, lambda x, y: clamp((x / COLS - 0.66) / 0.3))])
-    body = f'<rect width="{W}" height="{h}" fill="{HEX[NAVY]}"/>' + image(bar)
+    body = f'<rect width="{W}" height="{h}" fill="{HEX[NAVY]}"/>' + image(strip())
     body += f'<text x="24" y="27" font-weight="700" fill="{HEX[PURPLE]}">sohan@devbox</text>'
     for n, (key, value) in enumerate(rows):
         y = 84 + n * 30
@@ -237,16 +241,14 @@ def button(name, text, field, other):
 OUT.mkdir(parents=True, exist_ok=True)
 header()
 about()
-heading("experience.svg", "EXPERIENCE", ORANGE, PURPLE)
-heading("projects.svg", "PROJECTS", PURPLE, ORANGE)
-heading("skills-title.svg", "SKILLS", ORANGE, PURPLE)
-heading("connect.svg", "CONNECT", PURPLE, ORANGE)
-icon("icon-lucent.svg", "Voice getting louder", [
-    (PURPLE, wave), (ORANGE, lambda x, y: wave(x, y) * clamp((x - 12) / 14)), (YELLOW, lambda x, y: wave(x, y) * clamp((x - 27) / 14))])
-icon("icon-neerrikshan.svg", "Mountains and a lake", [
-    (YELLOW, lambda x, y: 1 if math.hypot(x - 2.5, y - 2) < 2.3 else 0), (PURPLE, far), (NAVY, edge), (PURPLE, near), (BLUE, lake)])
-icon("icon-medscan.svg", "Capsule", [(ORANGE, capsule(-1)), (BLUE, capsule(1))])
-icon("icon-echoes.svg", "Map pin", [(BLUE, rings), (ORANGE, pin)])
+heading("experience.svg", "EXPERIENCE", ORANGE)
+heading("projects.svg", "PROJECTS", PURPLE)
+heading("skills-title.svg", "SKILLS", ORANGE)
+heading("connect.svg", "CONNECT", PURPLE)
+icon("icon-lucent.svg", "Voice getting louder", [(PURPLE, wave), (ORANGE, lambda x, y: wave(x, y) * clamp((x - 16) / 20))])
+icon("icon-neerrikshan.svg", "Mountains and a lake", [(PURPLE, far), (NAVY, edge), (PURPLE, near), (ORANGE, lake)])
+icon("icon-medscan.svg", "Capsule", [(ORANGE, capsule(-1)), (PURPLE, capsule(1))])
+icon("icon-echoes.svg", "Map pin", [(PURPLE, rings), (ORANGE, pin)])
 skills()
 button("linkedin.svg", "LINKEDIN", PURPLE, ORANGE)
 button("email.svg", "EMAIL", ORANGE, PURPLE)
